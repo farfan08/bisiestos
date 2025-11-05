@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Comprobador de años bisiestos</title>
+
+  <!-- Fuente bonita (opcional) -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg1:#0f172a;         /* slate-900 */
+      --bg2:#1e293b;         /* slate-800 */
+      --card:#0b1224aa;      /* glass */
+      --accent:#22d3ee;      /* cyan-400 */
+      --accent-2:#a78bfa;    /* violet-400 */
+      --text:#e5e7eb;        /* slate-200 */
+      --muted:#94a3b8;       /* slate-400 */
+      --ring:#22d3ee55;
+      --radius:22px;
+      --shadow: 0 20px 40px rgba(0,0,0,.45);
+    }
+
+    *{ box-sizing:border-box }
+
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: "Outfit", system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% 0%, #0ea5e9 0%, transparent 40%),
+        radial-gradient(900px 600px at 100% 100%, #8b5cf6 0%, transparent 45%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      background-attachment: fixed;
+    }
+
+    .wrap{
+      min-height:100%;
+      display:grid;
+      place-items:center;
+      padding: clamp(16px, 4vw, 48px);
+    }
+
+    .card{
+      width:min(720px, 92vw);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(20px, 5vw, 40px);
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    /* brillo decorativo */
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background: conic-gradient(from 140deg, transparent 0 15%, var(--accent) 20%, transparent 25% 60%, var(--accent-2) 65%, transparent 70% 100%);
+      filter: blur(16px);
+      opacity:.35;
+      z-index:-1;
+      animation: spin 18s linear infinite;
+    }
+    @keyframes spin{ to { transform: rotate(360deg); } }
+
+    header h1{
+      margin:0 0 6px 0;
+      font-weight: 700;
+      font-size: clamp(26px, 4.2vw, 40px);
+      letter-spacing:.3px;
+      line-height:1.1;
+      text-shadow: 0 1px 0 rgba(0,0,0,.4);
+    }
+    header p{
+      margin:0 0 24px 0;
+      color:var(--muted);
+      font-weight: 300;
+      font-size: clamp(14px, 1.8vw, 16px);
+    }
+
+    .controls{
+      display:flex;
+      flex-wrap:wrap;
+      gap:14px;
+      align-items:center;
+      margin-top: 8px;
+    }
+
+    button#btnComprobar{
+      --h:54px;
+      height: var(--h);
+      padding: 0 22px;
+      border: 0;
+      border-radius: calc(var(--radius) - 6px);
+      background:
+        radial-gradient(120% 120% at 0% 0%, var(--accent) 0%, var(--accent-2) 60%, #6366f1 100%);
+      color:#0b1020;
+      font-weight:700;
+      letter-spacing:.2px;
+      cursor:pointer;
+      transition: transform .08s ease, filter .2s ease, box-shadow .2s ease;
+      box-shadow: 0 10px 30px rgba(34,211,238,.25), inset 0 1px 0 rgba(255,255,255,.4);
+    }
+    button#btnComprobar:hover{ filter: brightness(1.08); }
+    button#btnComprobar:active{ transform: translateY(1px) scale(.997); }
+    button#btnComprobar:focus-visible{
+      outline: none;
+      box-shadow: 0 0 0 4px var(--ring);
+    }
+
+    .result{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      padding: 14px 16px;
+      border:1px dashed rgba(148,163,184,.35);
+      border-radius: calc(var(--radius) - 10px);
+      min-height: 54px;
+      flex: 1 1 280px;
+      background: rgba(3,7,18,.25);
+    }
+    .result label{
+      font-size: 14px;
+      color: var(--muted);
+      margin-right: 2px;
+      white-space:nowrap;
+    }
+    .result output{
+      font-size: clamp(16px, 2.4vw, 18px);
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing:.2px;
+    }
+
+    /* chip info */
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-size: 12px;
+      color: #0b1020;
+      background: linear-gradient(90deg, #67e8f9, #c4b5fd);
+      padding: 6px 10px;
+      border-radius: 999px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 6px 20px rgba(0,0,0,.25);
+      margin-bottom: 12px;
+      user-select:none;
+    }
+    .chip svg{ width:14px; height:14px; }
+
+    /* layout mejora en pantallas grandes */
+    .grid{
+      display: grid;
+      gap: 18px;
+    }
+    @media (min-width: 640px){
+      .grid{
+        grid-template-columns: 1fr auto;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card" aria-labelledby="titulo">
+      <span class="chip" aria-hidden="true">
+        <!-- pequeño icono -->
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3v3M12 18v3M4.2 6.2l2.1 2.1M17.7 17.7l2.1 2.1M3 12h3M18 12h3M4.2 17.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="#0b1020" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        Listo para tu script JS
+      </span>
+
+      <header>
+        <h1 id="titulo">Comprobador de años bisiestos</h1>
+        <p>Haz clic en el botón para ejecutar tu función en JavaScript. El resultado aparecerá aquí abajo.</p>
+      </header>
+
+      <div class="grid">
+        <div class="result">          
+          <output id="resultado" role="status" aria-live="polite">—</output>
+        </div>
+
+        <button id="btnComprobar" type="button" title="Ejecutar comprobación" onclick="ComprobarBisiestos()">
+          Ejecutar comprobación
+        </button>
+      </div>
+    </section>
+  </main>
+<script>
+function ComprobarBisiestos(){
+	//primero comenzamos creando las variables para guardar los años pedidos
+	const resultado = document.querySelector("#resultado");
+	resultado.innerHTML = '';
+	let fechainicial = parseInt(prompt("Introduzca la fecha incial: "), 10);
+	let fechafinal = parseInt(prompt("Introduzca la fecha final: "), 10);
+
+	// Continuamos añadiendo un while para que se repita siempre
+	while (!Number.isInteger(fechainicial) || !Number.isInteger(fechafinal)) {
+		alert('Alguna de las fechas no son enteros. Vuelve a intentarlo o escriba "0" en alguna fecha');
+		fechainicial = parseInt(prompt("Introduzca la fecha incial: "),10);
+		fechafinal = parseInt(prompt("Introduzca la fecha final: "),10);
+		if(fechainicial===0 || fechafinal===0){break;}
+	}
+
+	if(fechainicial>fechafinal){[fechainicial, fechafinal] = [fechafinal, fechainicial];}
+	lista_bisiestos = [];
+	
+	for (let i = fechainicial; i <= fechafinal; i++) {
+		if (i%4===0 && i%100!==0 || i%400===0) {
+			lista_bisiestos.push(i);        
+		}
+	}
+	
+	resultado.innerHTML = "Total de años bisiestos: " + lista_bisiestos.length + '<br />';
+	for (manolo of lista_bisiestos){
+		console.log(manolo);
+		resultado.innerHTML = resultado.innerHTML + '<br />' + manolo;
+	}
+}
+</script>
+</body>
+</html>
